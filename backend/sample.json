@@ -1,0 +1,340 @@
+{
+  "zones": [
+    {
+      "id": "z0",
+      "name": "MG Road Metro East Exit",
+      "type": "Exit",
+      "lat": 12.9756,
+      "lon": 77.6079,
+      "capacity": 130,
+      "accessible": true,
+      "open": true
+    },
+    {
+      "id": "z1",
+      "name": "Queen’s Gate, Cubbon Park",
+      "type": "Exit",
+      "lat": 12.977,
+      "lon": 77.5982,
+      "capacity": 180,
+      "accessible": true,
+      "open": true
+    },
+    {
+      "id": "z2",
+      "name": "Brigade Road South Exit",
+      "type": "Exit",
+      "lat": 12.9684,
+      "lon": 77.6072,
+      "capacity": 110,
+      "accessible": true,
+      "open": true
+    },
+    {
+      "id": "z3",
+      "name": "Freedom Park",
+      "type": "Assembly point",
+      "lat": 12.9792,
+      "lon": 77.5824,
+      "capacity": 800,
+      "accessible": true,
+      "open": true
+    },
+    {
+      "id": "z4",
+      "name": "Vidhana Soudha East Lawn",
+      "type": "Assembly point",
+      "lat": 12.9793,
+      "lon": 77.5918,
+      "capacity": 450,
+      "accessible": true,
+      "open": true
+    },
+    {
+      "id": "z5",
+      "name": "Shivajinagar Relief Centre",
+      "type": "Shelter",
+      "lat": 12.986,
+      "lon": 77.6044,
+      "capacity": 260,
+      "accessible": true,
+      "open": true
+    },
+    {
+      "id": "z6",
+      "name": "Indiranagar Civic Hall",
+      "type": "Shelter",
+      "lat": 12.9765,
+      "lon": 77.6384,
+      "capacity": 150,
+      "accessible": true,
+      "open": true
+    },
+    {
+      "id": "z7",
+      "name": "Koramangala Stadium Annex",
+      "type": "Shelter",
+      "lat": 12.9434,
+      "lon": 77.621,
+      "capacity": 340,
+      "accessible": true,
+      "open": true
+    },
+    {
+      "id": "z8",
+      "name": "Bowring Hospital",
+      "type": "Hospital",
+      "lat": 12.983,
+      "lon": 77.609,
+      "capacity": 50,
+      "accessible": true,
+      "open": true
+    },
+    {
+      "id": "z9",
+      "name": "St. Martha’s Hospital",
+      "type": "Hospital",
+      "lat": 12.97,
+      "lon": 77.587,
+      "capacity": 65,
+      "accessible": true,
+      "open": true
+    },
+    {
+      "id": "z10",
+      "name": "Victoria Hospital",
+      "type": "Hospital",
+      "lat": 12.9638,
+      "lon": 77.5733,
+      "capacity": 80,
+      "accessible": true,
+      "open": true
+    },
+    {
+      "id": "z11",
+      "name": "High Grounds Fire Station",
+      "type": "Fire station",
+      "lat": 12.993,
+      "lon": 77.5877,
+      "capacity": 0,
+      "accessible": false,
+      "open": true
+    },
+    {
+      "id": "z12",
+      "name": "Mayo Hall Fire Station",
+      "type": "Fire station",
+      "lat": 12.9732,
+      "lon": 77.6119,
+      "capacity": 0,
+      "accessible": false,
+      "open": true
+    },
+    {
+      "id": "z13",
+      "name": "Cubbon Park Police Station",
+      "type": "Police station",
+      "lat": 12.9742,
+      "lon": 77.5952,
+      "capacity": 0,
+      "accessible": true,
+      "open": true
+    },
+    {
+      "id": "z14",
+      "name": "Chinnaswamy First Aid",
+      "type": "First aid",
+      "lat": 12.9805,
+      "lon": 77.5996,
+      "capacity": 24,
+      "accessible": true,
+      "open": true
+    },
+    {
+      "id": "z15",
+      "name": "Lalbagh First Aid",
+      "type": "First aid",
+      "lat": 12.9504,
+      "lon": 77.5827,
+      "capacity": 14,
+      "accessible": true,
+      "open": true
+    }
+  ],
+  "alerts": [
+    {
+      "id": "a0",
+      "name": "Waterlogging warning",
+      "area": "Ulsoor Lake Road & Trinity Circle",
+      "level": "High",
+      "icon": "rain",
+      "lat": 12.9804,
+      "lon": 77.621,
+      "radius": 550,
+      "minutes": 5,
+      "detail": "Water has accumulated along the lake road. The drill excludes this corridor.",
+      "open": true
+    },
+    {
+      "id": "a1",
+      "name": "Road closure",
+      "area": "MG Road, near Brigade Junction",
+      "level": "Moderate",
+      "icon": "cone",
+      "lat": 12.974,
+      "lon": 77.61,
+      "radius": 120,
+      "minutes": 12,
+      "detail": "A simulated barricade restricts movement through the junction.",
+      "open": true
+    },
+    {
+      "id": "a2",
+      "name": "Crowd advisory",
+      "area": "Cubbon Park, West Gate",
+      "level": "Advisory",
+      "icon": "users",
+      "lat": 12.976,
+      "lon": 77.59,
+      "radius": 200,
+      "minutes": 26,
+      "detail": "The west gate is busy during this exercise. Check the other assembly points.",
+      "open": true
+    },
+    {
+      "id": "a3",
+      "name": "Smoke reported",
+      "area": "Richmond Road, east entrance",
+      "level": "High",
+      "icon": "fire",
+      "lat": 12.9652,
+      "lon": 77.6041,
+      "radius": 185,
+      "minutes": 39,
+      "detail": "The east entrance is excluded from this fire drill. The simulated assembly point is across the block.",
+      "open": true
+    },
+    {
+      "id": "a4",
+      "name": "Underpass flooded",
+      "area": "Windsor Manor junction",
+      "level": "High",
+      "icon": "rain",
+      "lat": 12.9957,
+      "lon": 77.5853,
+      "radius": 210,
+      "minutes": 54,
+      "detail": "The exercise marks both underpass approaches as flooded. Compare options that avoid this area.",
+      "open": true
+    },
+    {
+      "id": "a5",
+      "name": "Lift out of service",
+      "area": "Indiranagar Metro, north gate",
+      "level": "Moderate",
+      "icon": "alert",
+      "lat": 12.9784,
+      "lon": 77.6381,
+      "radius": 70,
+      "minutes": 71,
+      "detail": "The north lift is unavailable for this exercise. Verify step-free access at another entrance.",
+      "open": true
+    },
+    {
+      "id": "a6",
+      "name": "Fallen tree",
+      "area": "Lavelle Road, near Museum Road",
+      "level": "Moderate",
+      "icon": "cone",
+      "lat": 12.9709,
+      "lon": 77.6002,
+      "radius": 105,
+      "minutes": 95,
+      "detail": "A fallen tree narrows the simulated pedestrian corridor. The drill marks the pavement as obstructed.",
+      "open": true
+    },
+    {
+      "id": "a7",
+      "name": "First aid post relocated",
+      "area": "Lalbagh, west approach",
+      "level": "Advisory",
+      "icon": "cross",
+      "lat": 12.9487,
+      "lon": 77.581,
+      "radius": 85,
+      "minutes": 116,
+      "detail": "The drill team has moved its first aid desk from the approach road to the west gate.",
+      "open": true
+    },
+    {
+      "id": "a8",
+      "name": "Slow entry at shelter",
+      "area": "Koramangala, stadium approach",
+      "level": "Advisory",
+      "icon": "users",
+      "lat": 12.9446,
+      "lon": 77.6227,
+      "radius": 100,
+      "minutes": 150,
+      "detail": "Check-in queues have formed outside the stadium in this exercise. Allow extra time for entry.",
+      "open": true
+    },
+    {
+      "id": "a9",
+      "name": "Water cleared",
+      "area": "Halasuru Metro, south entrance",
+      "level": "Moderate",
+      "icon": "rain",
+      "lat": 12.9733,
+      "lon": 77.6262,
+      "radius": 90,
+      "minutes": 220,
+      "detail": "The waterlogging exercise at the south entrance has ended.",
+      "open": false
+    },
+    {
+      "id": "a10",
+      "name": "Assembly drill complete",
+      "area": "Freedom Park, main plaza",
+      "level": "Advisory",
+      "icon": "users",
+      "lat": 12.9791,
+      "lon": 77.5831,
+      "radius": 105,
+      "minutes": 310,
+      "detail": "The assembly exercise has finished. This notice no longer affects route comparisons.",
+      "open": false
+    },
+    {
+      "id": "a11",
+      "name": "Fire drill concluded",
+      "area": "Shivajinagar, bus terminus",
+      "level": "High",
+      "icon": "fire",
+      "lat": 12.9831,
+      "lon": 77.6039,
+      "radius": 160,
+      "minutes": 620,
+      "detail": "The simulated fire perimeter has been removed from the drill map.",
+      "open": false
+    }
+  ],
+  "closures": [
+    {
+      "id": "c0",
+      "name": "Ulsoor Lake Road",
+      "lat": 12.981,
+      "lon": 77.621,
+      "radius": 190,
+      "open": true
+    },
+    {
+      "id": "c1",
+      "name": "Brigade Junction",
+      "lat": 12.974,
+      "lon": 77.61,
+      "radius": 80,
+      "open": true
+    }
+  ]
+}
