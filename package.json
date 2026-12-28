@@ -1,0 +1,1 @@
+{"name":"apex-local","type":"module","private":true,"scripts":{"start":"node backend/server.mjs","test":"node --test backend/test.mjs","build":"node frontend/build.mjs"},"engines":{"node":">=22.13"}}

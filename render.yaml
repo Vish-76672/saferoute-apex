@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: apex-evacuation-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: node --check server.mjs
+    startCommand: node server.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.16.0"
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: RESPONDER_EMAIL
+        sync: false
+      - key: RESPONDER_PASSWORD
+        sync: false
