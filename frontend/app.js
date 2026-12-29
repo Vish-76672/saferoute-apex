@@ -1,6 +1,7 @@
 import {icon} from './icons.js'
 import {map,base,distance,intersects,routePoints,lineDistance} from './map.js'
 import {guides,offlineGuide} from './guides.js'
+import {browserDrills,drillStages} from './drills.js'
 const $=s=>document.querySelector(s)
 const $$=s=>Array.from(document.querySelectorAll(s))
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -46,6 +47,7 @@ function bind(form,fn){
  }
 }
 async function api(path,data){
+ if(window.APEX_API===null)throw Error('Server accounts are unavailable in this browser demo.')
  const headers=data?{'Content-Type':'application/json'}:{}
  if(token)headers.Authorization='Bearer '+token
  let r
@@ -53,14 +55,14 @@ async function api(path,data){
   r=await fetch(window.APEX_API+'/api/'+path,{headers,method:data?'POST':'GET',body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(10000)})
  }catch{throw Error('Backend unavailable. Check your connection and try again.')}
  const result=await r.json().catch(()=>({error:'Check the API address in config.js.'}))
- if(result.error||!r.ok)throw Error(result.error||'Request failed.')
+ if(result.error||!r.ok)throw Object.assign(Error(result.error||'Request failed.'),{rejected:r.status>=400&&r.status<500})
  return result
 }
 function chrome(){
  const short={map:'Map',routes:'Routes',alerts:'Alerts',zones:'Safe zones',guide:'Guide'}
  $('#nav').innerHTML=Object.entries(pages).map(([k,[ic,label]])=>'<a href="./#'+k+'" '+(page()===k?'aria-current="page" class="active"':'')+'>'+icon(ic,18)+'<span class="wide-label">'+label+'</span><span class="phone-label">'+short[k]+'</span>'+(k==='alerts'?'<small>'+active(state.alerts).length+'</small>':'')+'</a>').join('')
  $('#account').innerHTML=icon('user',18)+(state.user?({admin:'Control room',resident:'My reports',responder:'Responder'})[state.user.role]:'Sign in')
- $('#connection').textContent=(online?'Demo connected':'Sample data')+' · No emergency dispatch'
+ $('#connection').textContent=(online?'Demo connected':'Browser demo')+' · No emergency dispatch'
 }
 async function sync(force=false){
  const stamp=++latest
@@ -346,23 +348,86 @@ function planner(){
   if(innerWidth<940)results.scrollIntoView({block:'center'})
  })
 }
+const drills=browserDrills(localStorage)
+let lastDrill=localStorage.lastDrill||drills.latest()||''
+function rememberDrill(id){
+ lastDrill=id
+ try{localStorage.lastDrill=id}catch{}
+}
+function saveBrowserDrill(name){
+ const {report,persisted}=drills.create(name)
+ rememberDrill(report.id)
+ popup('Demo report saved','<p>Report <b>'+report.id+'</b> · Open</p><p class="hint">'+
+  (persisted?'Saved only in this browser.':'Temporary only. Reloading will clear this report.')+
+  ' No emergency services were contacted.</p>'+action('track','Track report','primary'))
+}
 function sos(){
- popup('SOS simulation','<p class="hint closed">This drill saves a sample report for the demo team. It never calls emergency services.</p><a class="btn danger" href="tel:112">'+icon('siren')+'Call 112 in India · Real emergency</a><form id="sosForm"><label>Incident type<select name="name">'+options(['Medical','Fire','Flooding','Trapped','Other'])+'</select></label><label>Location<input name="location" id="location" required maxlength="150" placeholder="Building or landmark"></label>'+action('gps','Include GPS coordinates','outline','locate')+'<label>Notes (optional)<textarea name="detail" maxlength="400" placeholder="Use fictional details for the drill"></textarea></label><label><input type="checkbox" required>I understand this is a simulation.</label><button type="submit" class="btn primary">Submit demo SOS</button></form>'+action('track','Track a report','link'))
+ // Keep the choice shown at form open even if the server reconnects while typing.
+ const browserOnly=!online
+ const message=browserOnly?'This drill runs in this browser only. Location and notes are discarded.':'This drill saves a sample report for the demo team.'
+ popup('SOS simulation','<p class="hint closed">'+message+' It never calls emergency services.</p><a class="btn danger" href="tel:112">'+icon('siren')+'Call 112 in India · Real emergency</a><form id="sosForm"><label>Incident type<select name="name">'+options(['Medical','Fire','Flooding','Trapped','Other'])+'</select></label><label>Location<input name="location" id="location" required maxlength="150" placeholder="Building or landmark"></label>'+action('gps','Include GPS coordinates','outline','locate')+'<label>Notes (optional)<textarea name="detail" maxlength="400" placeholder="Use fictional details for the drill"></textarea></label><label><input type="checkbox" required>I understand this is a simulation.</label><button type="submit" class="btn primary">Submit demo SOS</button></form>'+action('track','Track a report','link'))
+ const field=$('#location')
  let pos=null
- $('[data-do=gps]').onclick=()=>locate(p=>{if($('#location')){pos=p;$('#location').value=coord(p)}})
- $('#location').oninput=()=>pos=null
- bind('#sosForm',async data=>{
-  const r=await api('sos',{...pos,...data})
-  localStorage.lastDrill=r.id
-  popup('Demo report saved','<p>Report <b>'+esc(r.id)+'</b> is in the drill log. No emergency call was placed.</p>'+action('track','Track report','primary'))
+ $('#sosForm [data-do=gps]').onclick=()=>locate(p=>{
+  if(field.isConnected&&modal.open){pos={lat:p.lat,lon:p.lon};field.value=coord(p)}
+ })
+ field.oninput=()=>pos=null
+ bind('#sosForm',async (data,form)=>{
+  if(!data.location.trim())throw Error('Enter a building or landmark.')
+  if(browserOnly)return saveBrowserDrill(data.name)
+  let result
+  try{
+   result=await api('sos',{...pos,...data})
+   if(!/^SOS-[A-F0-9]{10}$/.test(result.id))throw Error('Missing report ID.')
+  }catch(err){
+   if(err.rejected)throw err
+   if(!form.isConnected||!modal.open)return
+   popup('Server save unconfirmed','<p>We could not confirm a server report. You can run a separate simulation in this browser. Only the incident type, ID, time and status will be kept.</p>'+action('localDrill','Save browser demo','primary'))
+   $('[data-do=localDrill]').onclick=()=>saveBrowserDrill(data.name)
+   return
+  }
+  rememberDrill(result.id)
+  if(form.isConnected&&modal.open)popup('Demo report saved','<p>Report <b>'+esc(result.id)+'</b> is in the drill log. No emergency call was placed.</p>'+action('track','Track report','primary'))
   sync()
  })
 }
 function track(){
- popup('Track demo report','<form id="track"><label>Report ID<input required name="id" value="'+esc(localStorage.lastDrill)+'"></label><button class="btn primary" type="submit">Check status</button><p id="status" aria-live="polite"></p></form>')
- bind('#track',async b=>{const r=await api('track',b);$('#status').textContent=r.name+' · '+r.status+' · '+new Date(r.time).toLocaleString()})
+ popup('Track demo report','<form id="track"><label>Report ID<input required name="id" maxlength="30" value="'+esc(lastDrill)+'"></label><button class="btn primary" type="submit">Check status</button></form><p id="status" aria-live="polite"></p><div id="progress"></div>')
+ const status=$('#status'),progress=$('#progress'),field=$('#track input')
+ const clear=()=>{status.textContent='';progress.replaceChildren()}
+ field.oninput=clear
+ function show(r,local,persisted=true){
+  clear()
+  status.textContent=r.name+' · '+r.status+' · '+new Date(r.time).toLocaleString()
+  if(!local)return
+  const next=drillStages[drillStages.indexOf(r.status)+1]
+  progress.innerHTML='<p class="sub">Browser simulation only. No responder is involved.'+
+   (persisted?'':' This change will be lost on reload.')+'</p>'+
+   (next?action('advanceDrill','Simulate next status · '+next,'outline'):'<p>Drill complete.</p>')
+  if(next)progress.querySelector('button').onclick=()=>{
+   const updated=drills.advance(r.id)
+   show(updated.report,true,updated.persisted)
+  }
+ }
+ bind('#track',async data=>{
+  clear()
+  const id=data.id.trim().toUpperCase()
+  if(id.startsWith('DEMO-')){
+   const report=drills.find(id)
+   if(!report)throw Error('No matching demo in this browser. Use the browser where you saved it.')
+   return show(report,true)
+  }
+  if(!/^SOS-[A-F0-9]{10}$/.test(id))throw Error('Enter a valid demo report ID.')
+  if(!online)throw Error('This ID belongs to the server. Check again when the demo reconnects.')
+  const r=await api('track',{id})
+  if(field.value.trim().toUpperCase()===id)show(r,false)
+ })
 }
 function login(register=false){
+ if(!online){
+  popup('Browser demo','<p>You can submit and track a demo SOS without signing in. Accounts require a connected server.</p>'+action('sos','SOS simulation','primary')+action('track','Track a report')+(window.APEX_API===null?'':action('retryLogin','Retry connection','link')))
+  return
+ }
  popup(register?'Create resident account':'Sign in','<form id="login"><label>Email<input name="email" required type="email" autocomplete="email"></label><label>Password<input name="password" required type="password" minlength="8" maxlength="128" autocomplete="'+(register?'new':'current')+'-password"></label><button type="submit" class="btn primary">'+(register?'Create account':'Sign in')+'</button></form>'+action(register?'login':'register',register?'Already registered? Sign in':'Create a resident account','link')+(state.demo?'<p class="sub">Try a local demo role</p><div class="row">'+['resident','responder','admin'].map(role=>action('demo:'+role,role,'outline')).join('')+'</div>':'')+'<p class="sub">Demo only. Use a unique test password.</p>')
  bind('#login',data=>auth(register?'register':'login',data))
 }
@@ -445,6 +510,7 @@ document.addEventListener('click',async e=>{
    case 'track':track();break
    case 'edit':edit(id,key);break
    case 'login':login();break
+   case 'retryLogin':await sync();if(online&&modal.open)login();else if(!online)toast('Still in browser mode. You can continue the SOS drill.');break
    case 'register':login(true);break
    case 'demo':await auth('demo',{role:id});break
    case 'close':modal.close();break
@@ -463,7 +529,7 @@ document.addEventListener('click',async e=>{
    case 'availability':await api('available',{available:!state.user.available});await sync(true);break
    case 'refresh':await sync(true);break
    case 'csv':csv();break
-   case 'help':popup('Help & privacy',loadInfo()+'<p>Apex is a drill simulator for Bengaluru. All locations, capacities, closures and alerts are examples. The blue marker starts at MG Road unless you choose another point.</p><p>GPS is optional. Map tiles use OpenStreetMap. Searches and route requests go to external providers. Demo reports are stored on the configured server and visible to demo staff. Use fictional information only.</p><p>For real emergencies in India, call 112.</p>'+action('track','Track a demo report')+link('guide','Preparedness guide'));break
+   case 'help':popup('Help & privacy',loadInfo()+'<p>Apex is a drill simulator for Bengaluru. All locations, capacities, closures and alerts are examples. The blue marker starts at MG Road unless you choose another point.</p><p>GPS is optional. Map tiles use OpenStreetMap. Searches and route requests go to external providers. Browser demo mode keeps the last 20 report IDs, types, times and simulated statuses here. It discards locations and notes and never uploads these reports. Connected reports go to the demo server and are visible to demo staff. Use fictional information only.</p><p>For real emergencies in India, call 112.</p>'+action('track','Track a demo report')+link('guide','Preparedness guide'));break
    case 'download':download('Apex-guide.txt',offlineGuide());break
   }
  }catch(err){toast(err.message)}
@@ -472,6 +538,7 @@ async function boot(){
  try{Object.assign(state,window.APEX_SAMPLE || await (await fetch('sample.json')).json())}catch{}
  render(false)
  controlsReady=performance.now()
+ if(window.APEX_API===null)return
  void sync()
  setInterval(()=>{if(!document.hidden)sync()},15000)
 }

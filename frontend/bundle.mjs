@@ -6,8 +6,8 @@ const uri=(name,type)=>'data:image/'+type+';base64,'+read('assets/'+name).toStri
 
 // Only repository assets go in this document. Account and incident data stay in the API.
 export function bundle(config=source('config.js')){
- const modules=['icons.js','map.js','guides.js','app.js'].map(name=>source(name)
-  .replace(/^import \{[^}]+\} from '\.\/(?:icons|map|guides)\.js'\s*$/gm,'')
+ const modules=['icons.js','map.js','guides.js','drills.js','app.js'].map(name=>source(name)
+  .replace(/^import \{[^}]+\} from '\.\/(?:icons|map|guides|drills)\.js'\s*$/gm,'')
   .replace(/^export (?=const |function )/gm,''))
  const seed=JSON.stringify(JSON.parse(source('sample.json'))).replaceAll('<','\\u003c')
  const code=[config,'window.APEX_SAMPLE='+seed,...modules].join('\n;\n')
